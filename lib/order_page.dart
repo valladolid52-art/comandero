@@ -28,13 +28,16 @@ class _OrderPageState extends State<OrderPage> {
 
   Future<void> _editNote(CartLine l) async {
     const quick = [
+      'Con todo',
       'Sin cebolla',
+      'Sin tomate',
+      'Sin chilaca',
+      'Tortillas frías',
+      'Tortillas calientes',
       'Sin cilantro',
       'Sin piña',
       'Sin queso',
       'Sin aguacate',
-      'Sin jitomate',
-      'Con todo',
       'Poco picante',
     ];
     final ctrl = TextEditingController(text: l.note);

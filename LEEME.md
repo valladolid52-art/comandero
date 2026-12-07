@@ -44,4 +44,10 @@ en la impresora de tickets por WiFi.
 
 ## Cambiar precios o productos
 
-Edita `lib/menu_data.dart`, sube el cambio a GitHub y se compila un APK nuevo.
+Dentro de la app: engrane > **Editar menú y precios** (PIN inicial: 1234).
+Ahí puedes cambiar precios, agregar o borrar productos y categorías.
+Los cambios se guardan en ese celular. Para pasarlos a los demás celulares:
+en el editor, menú de tres puntos > **Copiar menú para compartir**, pégalo en
+WhatsApp, y en cada celular copia ese mensaje y usa **Importar menú copiado**.
+
+El menú original (el que trae la app al instalarla) está en `lib/menu_data.dart`.

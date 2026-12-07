@@ -1,11 +1,16 @@
 import 'package:flutter/material.dart';
 
 import 'menu_data.dart';
+import 'menu_store.dart';
 import 'models.dart';
 import 'order_page.dart';
 import 'settings_page.dart';
 
-void main() => runApp(const MasterTacoApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await menuStore.load();
+  runApp(const MasterTacoApp());
+}
 
 class MasterTacoApp extends StatelessWidget {
   const MasterTacoApp({super.key});
@@ -60,80 +65,92 @@ class _HomePageState extends State<HomePage> {
 
   @override
   Widget build(BuildContext context) {
-    return DefaultTabController(
-      length: menu.length,
-      child: Scaffold(
-        appBar: AppBar(
-          title: const Text('Master Taco'),
-          actions: [
-            IconButton(
-              tooltip: 'Configuración',
-              icon: const Icon(Icons.settings),
-              onPressed: () => Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const SettingsPage()),
-              ),
-            ),
-          ],
-          bottom: TabBar(
-            isScrollable: true,
-            tabs: [for (final c in menu) Tab(text: c.name)],
-          ),
-        ),
-        body: TabBarView(
-          children: [
-            for (final cat in menu)
-              ListView.separated(
-                itemCount: cat.items.length,
-                separatorBuilder: (_, __) => const Divider(height: 1),
-                itemBuilder: (context, i) {
-                  final item = cat.items[i];
-                  return ListTile(
-                    title: Text(
-                      item.name,
-                      style: const TextStyle(
-                          fontSize: 17, fontWeight: FontWeight.w600),
-                    ),
-                    subtitle: item.desc == null ? null : Text(item.desc!),
-                    trailing: Text(
-                      '\$${item.price}',
-                      style: const TextStyle(
-                          fontSize: 18, fontWeight: FontWeight.bold),
-                    ),
-                    onTap: () => _tapItem(item),
-                  );
-                },
-              ),
-          ],
-        ),
-        bottomNavigationBar: ListenableBuilder(
-          listenable: order,
-          builder: (context, _) {
-            if (order.isEmpty) return const SizedBox.shrink();
-            return SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.all(12),
-                child: FilledButton.icon(
-                  style: FilledButton.styleFrom(
-                    minimumSize: const Size.fromHeight(54),
-                  ),
+    return ListenableBuilder(
+      listenable: menuStore,
+      builder: (context, _) {
+        final cats = menuStore.categories;
+        return DefaultTabController(
+          key: ValueKey(cats.map((c) => c.name).join('|')),
+          length: cats.length,
+          child: Scaffold(
+            appBar: AppBar(
+              backgroundColor: Colors.white,
+              surfaceTintColor: Colors.transparent,
+              title: Image.asset('assets/logo.png', height: 40),
+              actions: [
+                IconButton(
+                  tooltip: 'Configuración',
+                  icon: const Icon(Icons.settings),
                   onPressed: () => Navigator.push(
                     context,
-                    MaterialPageRoute(
-                      builder: (_) => OrderPage(order: order),
-                    ),
-                  ),
-                  icon: const Icon(Icons.receipt_long),
-                  label: Text(
-                    'Ver orden (${order.count})  ·  \$${order.total}',
-                    style: const TextStyle(fontSize: 18),
+                    MaterialPageRoute(builder: (_) => const SettingsPage()),
                   ),
                 ),
+              ],
+              bottom: TabBar(
+                isScrollable: true,
+                tabs: [for (final c in cats) Tab(text: c.name)],
               ),
-            );
-          },
-        ),
-      ),
+            ),
+            body: TabBarView(
+              children: [
+                for (final cat in cats)
+                  cat.items.isEmpty
+                      ? const Center(child: Text('Sin productos'))
+                      : ListView.separated(
+                          itemCount: cat.items.length,
+                          separatorBuilder: (_, __) => const Divider(height: 1),
+                          itemBuilder: (context, i) {
+                            final item = cat.items[i];
+                            return ListTile(
+                              title: Text(
+                                item.name,
+                                style: const TextStyle(
+                                    fontSize: 17, fontWeight: FontWeight.w600),
+                              ),
+                              subtitle:
+                                  item.desc == null ? null : Text(item.desc!),
+                              trailing: Text(
+                                '\$${item.price}',
+                                style: const TextStyle(
+                                    fontSize: 18, fontWeight: FontWeight.bold),
+                              ),
+                              onTap: () => _tapItem(item),
+                            );
+                          },
+                        ),
+              ],
+            ),
+            bottomNavigationBar: ListenableBuilder(
+              listenable: order,
+              builder: (context, _) {
+                if (order.isEmpty) return const SizedBox.shrink();
+                return SafeArea(
+                  child: Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: FilledButton.icon(
+                      style: FilledButton.styleFrom(
+                        minimumSize: const Size.fromHeight(54),
+                      ),
+                      onPressed: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => OrderPage(order: order),
+                        ),
+                      ),
+                      icon: const Icon(Icons.receipt_long),
+                      label: Text(
+                        'Ver orden (${order.count})  ·  \$${order.total}',
+                        style: const TextStyle(fontSize: 18),
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        );
+      },
     );
   }
 }

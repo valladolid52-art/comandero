@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'menu_editor_page.dart';
+import 'menu_store.dart';
 import 'models.dart';
 import 'printer.dart';
 
@@ -55,6 +57,48 @@ class _SettingsPageState extends State<SettingsPage> {
     if (!mounted) return;
     ScaffoldMessenger.of(context)
         .showSnackBar(const SnackBar(content: Text('Guardado')));
+  }
+
+  Future<void> _openMenuEditor() async {
+    final pin = await menuStore.getPin();
+    if (!mounted) return;
+    final ctrl = TextEditingController();
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('PIN para editar el menú'),
+        content: TextField(
+          controller: ctrl,
+          autofocus: true,
+          obscureText: true,
+          keyboardType: TextInputType.number,
+          decoration: const InputDecoration(
+            hintText: 'PIN (al inicio es 1234)',
+            border: OutlineInputBorder(),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Cancelar'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, ctrl.text.trim() == pin),
+            child: const Text('Entrar'),
+          ),
+        ],
+      ),
+    );
+    if (!mounted || ok == null) return;
+    if (ok) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => const MenuEditorPage()),
+      );
+    } else {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('PIN incorrecto')));
+    }
   }
 
   Future<void> _test() async {
@@ -160,6 +204,15 @@ class _SettingsPageState extends State<SettingsPage> {
                   onPressed: _test,
                   icon: const Icon(Icons.print_outlined),
                   label: const Text('Imprimir prueba'),
+                ),
+                const SizedBox(height: 12),
+                OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size.fromHeight(50),
+                  ),
+                  onPressed: _openMenuEditor,
+                  icon: const Icon(Icons.restaurant_menu),
+                  label: const Text('Editar menú y precios'),
                 ),
                 const SizedBox(height: 24),
                 const Text(

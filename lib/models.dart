@@ -30,7 +30,10 @@ class Order extends ChangeNotifier {
 
   void add(MenuItem item, String? choice) {
     for (final l in lines) {
-      if (identical(l.item, item) && l.choice == choice && l.note.isEmpty) {
+      if (l.item.name == item.name &&
+          l.item.price == item.price &&
+          l.choice == choice &&
+          l.note.isEmpty) {
         l.qty++;
         notifyListeners();
         return;

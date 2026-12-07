@@ -1,5 +1,6 @@
-// Menú de Master Taco.
-// Para cambiar un precio o agregar un producto, edita este archivo.
+// Menú ORIGINAL de Master Taco (el que trae la app al instalarla).
+// Para cambiar precios o productos usa la app: Configuración > Editar menú.
+// Los cambios se guardan en cada celular.
 //
 // MenuItem(nombre, precio, desc: 'texto opcional', choices: [opciones])
 // Si un producto tiene "choices", al tocarlo la app pregunta cuál elegir
@@ -12,6 +13,22 @@ class MenuItem {
   final List<String> choices;
 
   const MenuItem(this.name, this.price, {this.desc, this.choices = const []});
+
+  Map<String, dynamic> toJson() => {
+        'name': name,
+        'price': price,
+        if (desc != null && desc!.isNotEmpty) 'desc': desc,
+        if (choices.isNotEmpty) 'choices': choices,
+      };
+
+  factory MenuItem.fromJson(Map<String, dynamic> j) => MenuItem(
+        j['name'] as String,
+        (j['price'] as num).toInt(),
+        desc: j['desc'] as String?,
+        choices: [
+          for (final c in (j['choices'] as List? ?? const [])) c as String,
+        ],
+      );
 }
 
 class MenuCategory {
@@ -24,7 +41,7 @@ class MenuCategory {
 const List<String> _puerco = ['Pastor', 'Asada', 'Alambre', 'Master'];
 const List<String> _res = ['Asada', 'Alambre', 'Norteño', 'Texano', 'Master'];
 
-const List<MenuCategory> menu = [
+const List<MenuCategory> defaultMenu = [
   MenuCategory('Tacos', [
     MenuItem('Tacos de pastor', 70,
         desc: 'Cebolla, cilantro y piña. Orden con 5 tacos'),
@@ -131,5 +148,7 @@ const List<MenuCategory> menu = [
     MenuItem('Combo gringas', 210, desc: '2 gringas de pastor + refresco de lata'),
     MenuItem('Promo lunes: 2 órdenes de Master', 160),
     MenuItem('Promo miércoles: 2 órdenes de Pastor', 85),
+    MenuItem('Litro para llevar', 280, choices: _puerco),
+    MenuItem('Medio litro para llevar', 150, choices: _puerco),
   ]),
 ];
