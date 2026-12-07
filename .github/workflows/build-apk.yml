@@ -38,6 +38,9 @@ jobs:
           cat "$M"
 
       - run: flutter pub get
+      
+      - name: Crear ícono de la app
+        run: dart run flutter_launcher_icons
 
       - name: Compilar APK
         run: flutter build apk --release
