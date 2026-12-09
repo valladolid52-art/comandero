@@ -160,9 +160,11 @@ class TicketBuilder {
       }
       if (l.note.isNotEmpty) {
         p.bold(true);
+        if (!conPrecios) p.size(1, 2);
         for (final t in _wrap('   >> ${l.note}', w, indent: '      ')) {
           p.line(t);
         }
+        p.size(1, 1);
         p.bold(false);
       }
     }
